@@ -50,3 +50,8 @@ h1 {
   display: block;
   min-height: 1.5rem;
 }
+
+/* Hidden labels inside a wide table must scroll with it, not widen the page */
+.table-responsive {
+  position: relative;
+}
