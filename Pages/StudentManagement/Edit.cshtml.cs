@@ -1,76 +1,37 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
+using AcademicRecords.DataAccess;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
-using lab4.DataAccess;
 
-namespace lab4.Pages.StudentManagement
+
+namespace AcademicRecords.Pages.StudentManagement;
+
+public class EditModel(StudentRecordContext db) : PageModel
 {
-    public class EditModel : PageModel
+    [BindProperty]
+    public Student Student { get; set; } = new();
+
+    public async Task<IActionResult> OnGetAsync(string id)
     {
-        private readonly lab4.DataAccess.StudentRecordContext _context;
+        var student = await db.Students.FindAsync(id);
+        if (student is null) return NotFound();
+        Student = student;
+        return Page();
+    }
 
-        public EditModel(lab4.DataAccess.StudentRecordContext context)
-        {
-            _context = context;
-        }
+    public async Task<IActionResult> OnPostAsync(string id)
+    {
+        // The key comes from the address and can't be changed by the form
+        Student.Id = id;
+        ModelState.Remove("Student.Id");
+        if (!ModelState.IsValid) return Page();
 
-        [BindProperty]
-        public Student Student { get; set; } = default!;
-
-        public async Task<IActionResult> OnGetAsync(string id)
-        {
-            if (id == null)
-            {
-                return NotFound();
-            }
-
-            var student =  await _context.Students.FirstOrDefaultAsync(m => m.Id == id);
-            if (student == null)
-            {
-                return NotFound();
-            }
-            Student = student;
-            return Page();
-        }
-
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more information, see https://aka.ms/RazorPagesCRUD.
-        public async Task<IActionResult> OnPostAsync()
-        {
-            if (!ModelState.IsValid)
-            {
-                return Page();
-            }
-
-            _context.Attach(Student).State = EntityState.Modified;
-
-            try
-            {
-                await _context.SaveChangesAsync();
-            }
-            catch (DbUpdateConcurrencyException)
-            {
-                if (!StudentExists(Student.Id))
-                {
-                    return NotFound();
-                }
-                else
-                {
-                    throw;
-                }
-            }
-
-            return RedirectToPage("./Index");
-        }
-
-        private bool StudentExists(string id)
-        {
-            return _context.Students.Any(e => e.Id == id);
-        }
+        var saved = await db.Students.FindAsync(id);
+        if (saved is null) return NotFound();
+        Student.Id = saved.Id;
+        db.Entry(saved).CurrentValues.SetValues(Student);
+        await db.SaveChangesAsync();
+        TempData["Message"] = $"Saved {saved.Name}.";
+        return RedirectToPage("Index");
     }
 }

@@ -1,146 +1,34 @@
-﻿using System;
-using System.Collections.Generic;
 using Microsoft.EntityFrameworkCore;
 
-namespace lab4.DataAccess;
+namespace AcademicRecords.DataAccess;
 
-public partial class StudentRecordContext : DbContext
+public class StudentRecordContext(DbContextOptions<StudentRecordContext> options) : DbContext(options)
 {
-    public StudentRecordContext()
-    {
-    }
-
-    public StudentRecordContext(DbContextOptions<StudentRecordContext> options)
-        : base(options)
-    {
-    }
-
-    public virtual DbSet<AcademicRecord> AcademicRecords { get; set; }
-
-    public virtual DbSet<Course> Courses { get; set; }
-
-    public virtual DbSet<Employee> Employees { get; set; }
-
-    public virtual DbSet<Role> Roles { get; set; }
-
-    public virtual DbSet<Student> Students { get; set; }
-
-    protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
-#warning To protect potentially sensitive information in your connection string, you should move it out of source code. You can avoid scaffolding the connection string by using the Name= syntax to read it from configuration - see https://go.microsoft.com/fwlink/?linkid=2131148. For more guidance on storing connection strings, see https://go.microsoft.com/fwlink/?LinkId=723263.
-        => optionsBuilder.UseSqlServer("Server=localhost,1433;Database=StudentRecord;User Id=sa;Password=YourPassword123!;TrustServerCertificate=true;");
+    public DbSet<Student> Students => Set<Student>();
+    public DbSet<Course> Courses => Set<Course>();
+    public DbSet<AcademicRecord> AcademicRecords => Set<AcademicRecord>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        modelBuilder.Entity<AcademicRecord>(entity =>
+        modelBuilder.Entity<Student>().ToTable("Student");
+
+        modelBuilder.Entity<Course>(course =>
         {
-            entity.HasKey(e => new { e.StudentId, e.CourseCode }).HasName("PK__Academic__3D052599308651DF");
-
-            entity.ToTable("AcademicRecord");
-
-            entity.Property(e => e.StudentId).HasMaxLength(16);
-            entity.Property(e => e.CourseCode).HasMaxLength(16);
-
-            entity.HasOne(d => d.CourseCodeNavigation).WithMany(p => p.AcademicRecords)
-                .HasForeignKey(d => d.CourseCode)
-                .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK_AcademicRecord_Course");
-
-            entity.HasOne(d => d.Student).WithMany(p => p.AcademicRecords)
-                .HasForeignKey(d => d.StudentId)
-                .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK_AcademicRecord_Student");
+            course.ToTable("Course");
+            course.HasKey(c => c.Code);
+            course.Property(c => c.FeeBase).HasPrecision(6, 2);
         });
 
-        modelBuilder.Entity<Course>(entity =>
+        modelBuilder.Entity<AcademicRecord>(record =>
         {
-            entity.HasKey(e => e.Code).HasName("PK__Course__A25C5AA67CB8059A");
+            record.ToTable("AcademicRecord");
+            record.HasKey(r => new { r.StudentId, r.CourseCode });
 
-            entity.ToTable("Course");
-
-            entity.Property(e => e.Code).HasMaxLength(16);
-            entity.Property(e => e.Description).IsUnicode(false);
-            entity.Property(e => e.FeeBase).HasColumnType("decimal(6, 2)");
-            entity.Property(e => e.Title).HasMaxLength(50);
-
-            entity.HasMany(d => d.StudentStudentNums).WithMany(p => p.CourseCourses)
-                .UsingEntity<Dictionary<string, object>>(
-                    "Registration",
-                    r => r.HasOne<Student>().WithMany()
-                        .HasForeignKey("StudentStudentNum")
-                        .OnDelete(DeleteBehavior.ClientSetNull)
-                        .HasConstraintName("FK_Registration_ToStudent"),
-                    l => l.HasOne<Course>().WithMany()
-                        .HasForeignKey("CourseCourseId")
-                        .OnDelete(DeleteBehavior.ClientSetNull)
-                        .HasConstraintName("FK_Registration_ToCourse"),
-                    j =>
-                    {
-                        j.HasKey("CourseCourseId", "StudentStudentNum").HasName("PK__Registra__92ECCCE9DA34525D");
-                        j.ToTable("Registration");
-                        j.IndexerProperty<string>("CourseCourseId")
-                            .HasMaxLength(16)
-                            .HasColumnName("Course_CourseID");
-                        j.IndexerProperty<string>("StudentStudentNum")
-                            .HasMaxLength(16)
-                            .HasColumnName("Student_StudentNum");
-                    });
+            // Restrict: deleting a student or course must never silently delete grades
+            record.HasOne(r => r.Student).WithMany(s => s.AcademicRecords)
+                .HasForeignKey(r => r.StudentId).OnDelete(DeleteBehavior.Restrict);
+            record.HasOne(r => r.Course).WithMany(c => c.AcademicRecords)
+                .HasForeignKey(r => r.CourseCode).OnDelete(DeleteBehavior.Restrict);
         });
-
-        modelBuilder.Entity<Employee>(entity =>
-        {
-            entity.HasKey(e => e.Id).HasName("PK__Employee__3214EC07314E725A");
-
-            entity.ToTable("Employee");
-
-            entity.Property(e => e.Name).HasMaxLength(50);
-            entity.Property(e => e.Password).HasMaxLength(50);
-            entity.Property(e => e.UserName).HasMaxLength(50);
-
-            entity.HasMany(d => d.Roles).WithMany(p => p.Employees)
-                .UsingEntity<Dictionary<string, object>>(
-                    "EmployeeRole",
-                    r => r.HasOne<Role>().WithMany()
-                        .HasForeignKey("RoleId")
-                        .OnDelete(DeleteBehavior.ClientSetNull)
-                        .HasConstraintName("FK_ToRole"),
-                    l => l.HasOne<Employee>().WithMany()
-                        .HasForeignKey("EmployeeId")
-                        .OnDelete(DeleteBehavior.ClientSetNull)
-                        .HasConstraintName("FK_ToEmployee"),
-                    j =>
-                    {
-                        j.HasKey("EmployeeId", "RoleId");
-                        j.ToTable("Employee_Role");
-                        j.IndexerProperty<int>("EmployeeId").HasColumnName("Employee_Id");
-                        j.IndexerProperty<int>("RoleId").HasColumnName("Role_Id");
-                    });
-        });
-
-        modelBuilder.Entity<Role>(entity =>
-        {
-            entity.ToTable("Role");
-
-            entity.Property(e => e.Id).ValueGeneratedNever();
-            entity.Property(e => e.Role1)
-                .HasMaxLength(100)
-                .IsUnicode(false)
-                .HasColumnName("Role");
-        });
-
-        modelBuilder.Entity<Student>(entity =>
-        {
-            entity.HasKey(e => e.Id).HasName("PK__Student__3214EC079532757B");
-
-            entity.ToTable("Student");
-
-            entity.Property(e => e.Id).HasMaxLength(16);
-            entity.Property(e => e.Name)
-                .HasMaxLength(50)
-                .IsUnicode(false);
-        });
-
-        OnModelCreatingPartial(modelBuilder);
     }
-
-    partial void OnModelCreatingPartial(ModelBuilder modelBuilder);
 }

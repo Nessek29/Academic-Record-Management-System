@@ -1,43 +1,28 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
+using AcademicRecords.DataAccess;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using Microsoft.AspNetCore.Mvc.Rendering;
-using lab4.DataAccess;
+using Microsoft.EntityFrameworkCore;
 
-namespace lab4.Pages.CourseManagement
+
+namespace AcademicRecords.Pages.CourseManagement;
+
+public class CreateModel(StudentRecordContext db) : PageModel
 {
-    public class CreateModel : PageModel
+    [BindProperty]
+    public Course Course { get; set; } = new();
+
+    public async Task<IActionResult> OnPostAsync()
     {
-        private readonly lab4.DataAccess.StudentRecordContext _context;
+        if (!ModelState.IsValid) return Page();
 
-        public CreateModel(lab4.DataAccess.StudentRecordContext context)
+        if (await db.Courses.AnyAsync(x => x.Code == Course.Code))
         {
-            _context = context;
-        }
-
-        public IActionResult OnGet()
-        {
+            ModelState.AddModelError("Course.Code", "This course code is already used.");
             return Page();
         }
-
-        [BindProperty]
-        public Course Course { get; set; } = default!;
-
-        // For more information, see https://aka.ms/RazorPagesCRUD.
-        public async Task<IActionResult> OnPostAsync()
-        {
-            if (!ModelState.IsValid)
-            {
-                return Page();
-            }
-
-            _context.Courses.Add(Course);
-            await _context.SaveChangesAsync();
-
-            return RedirectToPage("./Index");
-        }
+        db.Courses.Add(Course);
+        await db.SaveChangesAsync();
+        TempData["Message"] = $"Added {Course.Title}.";
+        return RedirectToPage("Index");
     }
 }

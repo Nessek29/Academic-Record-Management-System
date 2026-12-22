@@ -1,33 +1,35 @@
-
+using AcademicRecords.DataAccess;
 using Microsoft.EntityFrameworkCore;
-using lab4.DataAccess;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
 builder.Services.AddRazorPages();
-
 builder.Services.AddDbContext<StudentRecordContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("StudentRecord")));
-    
+    options.UseSqlServer(
+        builder.Configuration.GetConnectionString("StudentRecord")
+            ?? throw new InvalidOperationException("Set ConnectionStrings:StudentRecord. See the README."),
+        sql => sql.EnableRetryOnFailure()));
+
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
-if (!app.Environment.IsDevelopment())
+if (app.Environment.IsDevelopment())
+{
+    // First run: make the database and fill it with sample data
+    using var scope = app.Services.CreateScope();
+    await SampleData.CreateAsync(scope.ServiceProvider.GetRequiredService<StudentRecordContext>());
+}
+else
 {
     app.UseExceptionHandler("/Error");
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
 
+app.UseStatusCodePagesWithReExecute("/Error", "?status={0}");
 app.UseHttpsRedirection();
-
 app.UseRouting();
-
 app.UseAuthorization();
 
 app.MapStaticAssets();
-app.MapRazorPages()
-   .WithStaticAssets();
+app.MapRazorPages().WithStaticAssets();
 
 app.Run();

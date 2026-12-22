@@ -1,4 +1,8 @@
-﻿USE [StudentRecord]
+-- Optional: the app creates this database itself in development.
+-- WARNING: this deletes the tables below and everything in them, then starts again.
+IF DB_ID('StudentRecord') IS NULL CREATE DATABASE [StudentRecord];
+GO
+USE [StudentRecord]
 GO
 
 /****** Object: Table [dbo].[AcademicRecord] Script Date: 9/17/2017 10:42:03 PM ******/
@@ -7,19 +11,19 @@ GO
 
 SET QUOTED_IDENTIFIER ON
 GO
-DROP TABLE [dbo].[AcademicRecord];
+DROP TABLE IF EXISTS [dbo].[AcademicRecord];
 GO
-DROP TABLE [dbo].[Registration];
+DROP TABLE IF EXISTS [dbo].[Registration];
 GO
-DROP TABLE [dbo].[Course];
+DROP TABLE IF EXISTS [dbo].[Course];
 GO
-DROP TABLE [dbo].[Student];
+DROP TABLE IF EXISTS [dbo].[Student];
 GO
-DROP TABLE [dbo].[Employee_Role];
+DROP TABLE IF EXISTS [dbo].[Employee_Role];
 GO
-DROP TABLE [dbo].[Employee];
+DROP TABLE IF EXISTS [dbo].[Employee];
 GO
-DROP TABLE [dbo].[Role];
+DROP TABLE IF EXISTS [dbo].[Role];
 GO
 
 CREATE TABLE [dbo].[Course] (

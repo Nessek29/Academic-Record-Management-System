@@ -1,33 +1,24 @@
-@page
-@model lab4.Pages.StudentManagement.EditModel
-
+@page "{id}"
+@model EditModel
 @{
-    ViewData["Title"] = "Edit";
+    ViewData["Title"] = "Edit student";
 }
 
-<h1>Edit</h1>
+<h1 class="mb-3">Edit student</h1>
 
-<h4>Student</h4>
-<hr />
-<div class="row">
-    <div class="col-md-4">
-        <form method="post">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <input type="hidden" asp-for="Student.Id" />
-            <div class="form-group">
-                
-                <label asp-for="Student.Name" class="control-label"></label>
-                <input asp-for="Student.Name" class="form-control" />
-                <span asp-validation-for="Student.Name" class="text-danger"></span>
-            </div>
-            <div class="form-group ">
-                <input type="submit" value="Save" class="btn btn-primary" />
-            </div>
-        </form>
+<form method="post" class="form-narrow">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <p class="text-body-secondary">Student number: @Model.Student.Id</p>
+    <div class="mb-3">
+        <label asp-for="Student.Name" class="form-label"></label>
+        <input asp-for="Student.Name" class="form-control" />
+        <span asp-validation-for="Student.Name" class="text-danger"></span>
     </div>
-</div>
 
-<div>
-    <a asp-page="./Index">Back to List</a>
-</div>
+    <button class="btn btn-primary">Save</button>
+    <a class="btn btn-link" asp-page="Index">Cancel</a>
+</form>
 
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

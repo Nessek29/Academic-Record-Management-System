@@ -1,48 +1,53 @@
 @page
-@model lab4.Pages.AcademicRecordManagement.IndexModel
-
+@model IndexModel
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Academic records";
 }
 
-<h1>Index</h1>
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1>Academic records</h1>
+    <a class="btn btn-primary" asp-page="Create">Add a record</a>
+</div>
 
-<p>
-    <a class="text-decoration-none" asp-page="Create">Create New</a>
-</p>
-<table class="table">
-    <thead>
-        <tr>
-            <th>
-                @Html.DisplayNameFor(model => model.AcademicRecord[0].Grade)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.AcademicRecord[0].CourseCodeNavigation)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.AcademicRecord[0].Student)
-            </th>
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
-@foreach (var item in Model.AcademicRecord) {
-        <tr>
-            <td>
-                @Html.DisplayFor(modelItem => item.Grade)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.CourseCodeNavigation.Code)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Student.Id)
-            </td>
-            <td>
-                @Html.ActionLink("Edit", "Edit", new { /* id=item.PrimaryKey */ }) |
-                @Html.ActionLink("Details", "Details", new { /* id=item.PrimaryKey */ }) |
-                @Html.ActionLink("Delete", "Delete", new { /* id=item.PrimaryKey */ })
-            </td>
-        </tr>
+<form method="get" class="d-flex gap-2 mb-3">
+    <select asp-for="Course" asp-items="@(new SelectList(Model.Courses, "Code", "Title"))" class="form-select" aria-label="Course">
+        <option value="">All courses</option>
+    </select>
+    <button class="btn btn-outline-primary">Filter</button>
+</form>
+
+@if (Model.Records.Count == 0)
+{
+    <p class="text-body-secondary">No records found.</p>
 }
-    </tbody>
-</table>
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>Student</th>
+                    <th>Course</th>
+                    <th class="text-end">Grade</th>
+                    <th><span class="visually-hidden">Actions</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.Records)
+                {
+                    <tr>
+                        <td><a asp-page="/StudentManagement/Details" asp-route-id="@item.StudentId">@item.Student?.Name</a></td>
+                        <td><a asp-page="/CourseManagement/Details" asp-route-id="@item.CourseCode">@item.Course?.Title</a></td>
+                        <td class="text-end">@Html.DisplayFor(_ => item.Grade)</td>
+                        <td class="text-end text-nowrap">
+                            <a asp-page="Edit" asp-route-studentId="@item.StudentId" asp-route-courseCode="@item.CourseCode"
+                               aria-label="Edit @item.Student?.Name, @item.Course?.Title">Edit</a>
+                            <a class="ms-3 text-danger" asp-page="Delete" asp-route-studentId="@item.StudentId" asp-route-courseCode="@item.CourseCode"
+                               aria-label="Delete @item.Student?.Name, @item.Course?.Title">Delete</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

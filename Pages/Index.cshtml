@@ -1,11 +1,42 @@
-﻿@page
+@page
 @model IndexModel
 @{
-    ViewData["Title"] = "Home page";
+    ViewData["Title"] = "Home";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Academic Record Management System</h1>
-    <p>Select a top menu item for managing students, courses or academic records</p>
-    
+<div class="text-center py-4">
+    <h1 class="display-5">Academic Record Management</h1>
+    <p class="lead">Students, courses and grades in one place.</p>
 </div>
+
+<div class="row row-cols-1 row-cols-md-3 g-3">
+    <div class="col">
+        <a class="card h-100 text-center text-decoration-none home-card" asp-page="/StudentManagement/Index">
+            <span class="card-body">
+                <span class="d-block display-5 fw-semibold">@Model.Students</span>
+                students
+            </span>
+        </a>
+    </div>
+    <div class="col">
+        <a class="card h-100 text-center text-decoration-none home-card" asp-page="/CourseManagement/Index">
+            <span class="card-body">
+                <span class="d-block display-5 fw-semibold">@Model.Courses</span>
+                courses
+            </span>
+        </a>
+    </div>
+    <div class="col">
+        <a class="card h-100 text-center text-decoration-none home-card" asp-page="/AcademicRecordManagement/Index">
+            <span class="card-body">
+                <span class="d-block display-5 fw-semibold">@Model.Records</span>
+                academic records
+            </span>
+        </a>
+    </div>
+</div>
+
+@if (Model.NotGraded > 0)
+{
+    <p class="text-center mt-4">Waiting for a grade: @Model.NotGraded</p>
+}

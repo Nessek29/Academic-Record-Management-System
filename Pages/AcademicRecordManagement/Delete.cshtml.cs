@@ -1,61 +1,31 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
+using AcademicRecords.DataAccess;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
-using lab4.DataAccess;
 
-namespace lab4.Pages.AcademicRecordManagement
+namespace AcademicRecords.Pages.AcademicRecordManagement;
+
+public class DeleteModel(StudentRecordContext db) : PageModel
 {
-    public class DeleteModel : PageModel
+    public AcademicRecord Record { get; private set; } = new();
+
+    public async Task<IActionResult> OnGetAsync(string studentId, string courseCode)
     {
-        private readonly lab4.DataAccess.StudentRecordContext _context;
-
-        public DeleteModel(lab4.DataAccess.StudentRecordContext context)
-        {
-            _context = context;
-        }
-
-        [BindProperty]
-        public AcademicRecord AcademicRecord { get; set; } = default!;
-
-        public async Task<IActionResult> OnGetAsync(string id)
-        {
-            if (id == null)
-            {
-                return NotFound();
-            }
-
-            var academicrecord = await _context.AcademicRecords.FirstOrDefaultAsync(m => m.StudentId == id);
-
-            if (academicrecord is not null)
-            {
-                AcademicRecord = academicrecord;
-
-                return Page();
-            }
-
-            return NotFound();
-        }
-
-        public async Task<IActionResult> OnPostAsync(string id)
-        {
-            if (id == null)
-            {
-                return NotFound();
-            }
-
-            var academicrecord = await _context.AcademicRecords.FindAsync(id);
-            if (academicrecord != null)
-            {
-                AcademicRecord = academicrecord;
-                _context.AcademicRecords.Remove(AcademicRecord);
-                await _context.SaveChangesAsync();
-            }
-
-            return RedirectToPage("./Index");
-        }
+        if (await FindAsync(studentId, courseCode) is not { } record) return NotFound();
+        Record = record;
+        return Page();
     }
+
+    public async Task<IActionResult> OnPostAsync(string studentId, string courseCode)
+    {
+        if (await FindAsync(studentId, courseCode) is not { } record) return NotFound();
+        db.AcademicRecords.Remove(record);
+        await db.SaveChangesAsync();
+        TempData["Message"] = "Deleted the record.";
+        return RedirectToPage("Index");
+    }
+
+    private Task<AcademicRecord?> FindAsync(string studentId, string courseCode) =>
+        db.AcademicRecords.Include(record => record.Course).Include(record => record.Student)
+            .FirstOrDefaultAsync(record => record.StudentId == studentId && record.CourseCode == courseCode);
 }

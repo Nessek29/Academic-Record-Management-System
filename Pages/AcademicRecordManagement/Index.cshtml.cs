@@ -1,30 +1,25 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
+using AcademicRecords.DataAccess;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
-using lab4.DataAccess;
 
-namespace lab4.Pages.AcademicRecordManagement
+namespace AcademicRecords.Pages.AcademicRecordManagement;
+
+public class IndexModel(StudentRecordContext db) : PageModel
 {
-    public class IndexModel : PageModel
+    [BindProperty(SupportsGet = true)]
+    public string? Course { get; set; }
+
+    public List<Course> Courses { get; private set; } = [];
+    public List<AcademicRecord> Records { get; private set; } = [];
+
+    public async Task OnGetAsync()
     {
-        private readonly lab4.DataAccess.StudentRecordContext _context;
+        Courses = await db.Courses.AsNoTracking().OrderBy(course => course.Code).ToListAsync();
 
-        public IndexModel(lab4.DataAccess.StudentRecordContext context)
-        {
-            _context = context;
-        }
-
-        public IList<AcademicRecord> AcademicRecord { get;set; } = default!;
-
-        public async Task OnGetAsync()
-        {
-            AcademicRecord = await _context.AcademicRecords
-                .Include(a => a.CourseCodeNavigation)
-                .Include(a => a.Student).ToListAsync();
-        }
+        var query = db.AcademicRecords.AsNoTracking()
+            .Include(record => record.Course).Include(record => record.Student).AsQueryable();
+        if (!string.IsNullOrEmpty(Course)) query = query.Where(record => record.CourseCode == Course);
+        Records = await query.OrderBy(record => record.Student!.Name).ThenBy(record => record.CourseCode).ToListAsync();
     }
 }

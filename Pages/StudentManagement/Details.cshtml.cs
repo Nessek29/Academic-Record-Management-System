@@ -1,42 +1,24 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
+using AcademicRecords.DataAccess;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
-using lab4.DataAccess;
 
-namespace lab4.Pages.StudentManagement
+
+namespace AcademicRecords.Pages.StudentManagement;
+
+public class DetailsModel(StudentRecordContext db) : PageModel
 {
-    public class DetailsModel : PageModel
+    public Student Student { get; private set; } = new();
+
+    public double? Average => Student.AcademicRecords.Average(record => record.Grade);
+
+    public async Task<IActionResult> OnGetAsync(string id)
     {
-        private readonly lab4.DataAccess.StudentRecordContext _context;
-
-        public DetailsModel(lab4.DataAccess.StudentRecordContext context)
-        {
-            _context = context;
-        }
-
-        public Student Student { get; set; } = default!;
-
-        public async Task<IActionResult> OnGetAsync(string id)
-        {
-            if (id == null)
-            {
-                return NotFound();
-            }
-
-            var student = await _context.Students.FirstOrDefaultAsync(m => m.Id == id);
-
-            if (student is not null)
-            {
-                Student = student;
-
-                return Page();
-            }
-
-            return NotFound();
-        }
+        var student = await db.Students.AsNoTracking()
+            .Include(x => x.AcademicRecords).ThenInclude(record => record.Course)
+            .FirstOrDefaultAsync(x => x.Id == id);
+        if (student is null) return NotFound();
+        Student = student;
+        return Page();
     }
 }

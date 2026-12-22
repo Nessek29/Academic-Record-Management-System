@@ -1,17 +1,23 @@
-﻿using System;
-using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 
-namespace lab4.DataAccess;
+namespace AcademicRecords.DataAccess;
 
-public partial class AcademicRecord
+/// <summary>One student in one course. The two IDs together are the key.</summary>
+public class AcademicRecord
 {
-    public string CourseCode { get; set; } = null!;
+    [Display(Name = "Course")]
+    [Required(ErrorMessage = "Choose a course.")]
+    public string CourseCode { get; set; } = "";
 
-    public string StudentId { get; set; } = null!;
+    [Display(Name = "Student")]
+    [Required(ErrorMessage = "Choose a student.")]
+    public string StudentId { get; set; } = "";
 
+    [Range(0, 100), DisplayFormat(NullDisplayText = "Not graded")]
     public int? Grade { get; set; }
 
-    public virtual Course CourseCodeNavigation { get; set; } = null!;
+    // Nullable, so a form doesn't have to send a whole course and student to be valid
+    public Course? Course { get; set; }
 
-    public virtual Student Student { get; set; } = null!;
+    public Student? Student { get; set; }
 }

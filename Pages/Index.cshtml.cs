@@ -1,19 +1,21 @@
-using Microsoft.AspNetCore.Mvc;
+using AcademicRecords.DataAccess;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.EntityFrameworkCore;
 
-namespace lab4.Pages;
+namespace AcademicRecords.Pages;
 
-public class IndexModel : PageModel
+public class IndexModel(StudentRecordContext db) : PageModel
 {
-    private readonly ILogger<IndexModel> _logger;
+    public int Students { get; private set; }
+    public int Courses { get; private set; }
+    public int Records { get; private set; }
+    public int NotGraded { get; private set; }
 
-    public IndexModel(ILogger<IndexModel> logger)
+    public async Task OnGetAsync()
     {
-        _logger = logger;
-    }
-
-    public void OnGet()
-    {
-
+        Students = await db.Students.CountAsync();
+        Courses = await db.Courses.CountAsync();
+        Records = await db.AcademicRecords.CountAsync();
+        NotGraded = await db.AcademicRecords.CountAsync(record => record.Grade == null);
     }
 }

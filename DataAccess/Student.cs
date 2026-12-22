@@ -1,15 +1,16 @@
-﻿using System;
-using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 
-namespace lab4.DataAccess;
+namespace AcademicRecords.DataAccess;
 
-public partial class Student
+public class Student
 {
-    public string Id { get; set; } = null!;
+    [Display(Name = "Student number")]
+    [Required, StringLength(16)]
+    [RegularExpression("[A-Za-z0-9]+", ErrorMessage = "Use only letters and numbers.")]
+    public string Id { get; set; } = "";
 
-    public string Name { get; set; } = null!;
+    [Required, StringLength(50)]
+    public string Name { get; set; } = "";
 
-    public virtual ICollection<AcademicRecord> AcademicRecords { get; set; } = new List<AcademicRecord>();
-
-    public virtual ICollection<Course> CourseCourses { get; set; } = new List<Course>();
+    public ICollection<AcademicRecord> AcademicRecords { get; } = new List<AcademicRecord>();
 }

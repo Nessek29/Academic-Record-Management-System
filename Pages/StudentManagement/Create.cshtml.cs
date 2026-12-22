@@ -1,43 +1,28 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
+using AcademicRecords.DataAccess;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using Microsoft.AspNetCore.Mvc.Rendering;
-using lab4.DataAccess;
+using Microsoft.EntityFrameworkCore;
 
-namespace lab4.Pages.StudentManagement
+
+namespace AcademicRecords.Pages.StudentManagement;
+
+public class CreateModel(StudentRecordContext db) : PageModel
 {
-    public class CreateModel : PageModel
+    [BindProperty]
+    public Student Student { get; set; } = new();
+
+    public async Task<IActionResult> OnPostAsync()
     {
-        private readonly lab4.DataAccess.StudentRecordContext _context;
+        if (!ModelState.IsValid) return Page();
 
-        public CreateModel(lab4.DataAccess.StudentRecordContext context)
+        if (await db.Students.AnyAsync(x => x.Id == Student.Id))
         {
-            _context = context;
-        }
-
-        public IActionResult OnGet()
-        {
+            ModelState.AddModelError("Student.Id", "This student number is already used.");
             return Page();
         }
-
-        [BindProperty]
-        public Student Student { get; set; } = default!;
-
-        // For more information, see https://aka.ms/RazorPagesCRUD.
-        public async Task<IActionResult> OnPostAsync()
-        {
-            if (!ModelState.IsValid)
-            {
-                return Page();
-            }
-
-            _context.Students.Add(Student);
-            await _context.SaveChangesAsync();
-
-            return RedirectToPage("./Index");
-        }
+        db.Students.Add(Student);
+        await db.SaveChangesAsync();
+        TempData["Message"] = $"Added {Student.Name}.";
+        return RedirectToPage("Index");
     }
 }

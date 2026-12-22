@@ -1,28 +1,26 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
+using AcademicRecords.DataAccess;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
-using lab4.DataAccess;
 
-namespace lab4.Pages.StudentManagement
+
+namespace AcademicRecords.Pages.StudentManagement;
+
+public class IndexModel(StudentRecordContext db) : PageModel
 {
-    public class IndexModel : PageModel
+    [BindProperty(SupportsGet = true)]
+    public string? Search { get; set; }
+
+    public List<Student> Students { get; private set; } = [];
+
+    public async Task OnGetAsync()
     {
-        private readonly lab4.DataAccess.StudentRecordContext _context;
-
-        public IndexModel(lab4.DataAccess.StudentRecordContext context)
+        var query = db.Students.AsNoTracking().Include(x => x.AcademicRecords).AsQueryable();
+        if (!string.IsNullOrWhiteSpace(Search))
         {
-            _context = context;
+            var words = Search.Trim();
+            query = query.Where(x => x.Name.Contains(words) || x.Id.Contains(words));
         }
-
-        public IList<Student> Student { get;set; } = default!;
-
-        public async Task OnGetAsync()
-        {
-            Student = await _context.Students.ToListAsync();
-        }
+        Students = await query.OrderBy(x => x.Id).ToListAsync();
     }
 }

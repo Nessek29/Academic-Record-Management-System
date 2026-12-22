@@ -1,21 +1,26 @@
-﻿using System;
-using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 
-namespace lab4.DataAccess;
+namespace AcademicRecords.DataAccess;
 
-public partial class Course
+public class Course
 {
-    public string Code { get; set; } = null!;
+    [Display(Name = "Course code")]
+    [Required, StringLength(16)]
+    [RegularExpression("[A-Za-z0-9]+", ErrorMessage = "Use only letters and numbers.")]
+    public string Code { get; set; } = "";
 
-    public string Title { get; set; } = null!;
+    [Required, StringLength(50)]
+    public string Title { get; set; } = "";
 
+    [StringLength(2000)]
     public string? Description { get; set; }
 
+    [Display(Name = "Hours per week"), Range(1, 40)]
     public int? HoursPerWeek { get; set; }
 
+    // The column is decimal(6, 2), so 9999.99 is the most it can hold
+    [Display(Name = "Fee"), Range(0, 9999.99), DataType(DataType.Currency)]
     public decimal? FeeBase { get; set; }
 
-    public virtual ICollection<AcademicRecord> AcademicRecords { get; set; } = new List<AcademicRecord>();
-
-    public virtual ICollection<Student> StudentStudentNums { get; set; } = new List<Student>();
+    public ICollection<AcademicRecord> AcademicRecords { get; } = new List<AcademicRecord>();
 }

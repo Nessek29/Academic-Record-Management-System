@@ -1,0 +1,13 @@
+# SQL Server for development only
+services:
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?Choose a password first. See the README.}
+    ports:
+      - "127.0.0.1:1433:1433"
+    volumes:
+      - records-data:/var/opt/mssql
+volumes:
+  records-data:

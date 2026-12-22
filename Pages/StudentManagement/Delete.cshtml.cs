@@ -1,61 +1,45 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
+using AcademicRecords.DataAccess;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
-using lab4.DataAccess;
 
-namespace lab4.Pages.StudentManagement
+
+namespace AcademicRecords.Pages.StudentManagement;
+
+public class DeleteModel(StudentRecordContext db) : PageModel
 {
-    public class DeleteModel : PageModel
+    public Student Student { get; private set; } = new();
+
+    public int RecordCount { get; private set; }
+
+    public async Task<IActionResult> OnGetAsync(string id) => await LoadAsync(id) ? Page() : NotFound();
+
+    public async Task<IActionResult> OnPostAsync(string id)
     {
-        private readonly lab4.DataAccess.StudentRecordContext _context;
+        if (!await LoadAsync(id)) return NotFound();
+        if (RecordCount > 0) return Page(); // the page explains why it can't be deleted
 
-        public DeleteModel(lab4.DataAccess.StudentRecordContext context)
+        db.Students.Remove(Student);
+        try
         {
-            _context = context;
+            await db.SaveChangesAsync();
         }
-
-        [BindProperty]
-        public Student Student { get; set; } = default!;
-
-        public async Task<IActionResult> OnGetAsync(string id)
+        catch (DbUpdateException)
         {
-            if (id == null)
-            {
-                return NotFound();
-            }
-
-            var student = await _context.Students.FirstOrDefaultAsync(m => m.Id == id);
-
-            if (student is not null)
-            {
-                Student = student;
-
-                return Page();
-            }
-
-            return NotFound();
+            // Something started using it after we looked
+            ModelState.AddModelError("", "This student is still in use, so it was not deleted.");
+            return Page();
         }
+        TempData["Message"] = $"Deleted {Student.Name}.";
+        return RedirectToPage("Index");
+    }
 
-        public async Task<IActionResult> OnPostAsync(string id)
-        {
-            if (id == null)
-            {
-                return NotFound();
-            }
-
-            var student = await _context.Students.FindAsync(id);
-            if (student != null)
-            {
-                Student = student;
-                _context.Students.Remove(Student);
-                await _context.SaveChangesAsync();
-            }
-
-            return RedirectToPage("./Index");
-        }
+    private async Task<bool> LoadAsync(string id)
+    {
+        var student = await db.Students.FindAsync(id);
+        if (student is null) return false;
+        Student = student;
+        RecordCount = await db.AcademicRecords.CountAsync(record => record.StudentId == student.Id);
+        return true;
     }
 }

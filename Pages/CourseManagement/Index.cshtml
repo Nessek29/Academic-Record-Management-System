@@ -1,54 +1,53 @@
 @page
-@model lab4.Pages.CourseManagement.IndexModel
-
+@model IndexModel
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Courses";
 }
 
-<h1>Index</h1>
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1>Courses</h1>
+    <a class="btn btn-primary" asp-page="Create">Add a course</a>
+</div>
 
-<p>
-    <a class="text-decoration-none" asp-page="Create">Create New</a>
-</p>
-<table class="table">
-    <thead>
-        <tr>
-            <th>
-                @Html.DisplayNameFor(model => model.Course[0].Title)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Course[0].Description)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Course[0].HoursPerWeek)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Course[0].FeeBase)
-            </th>
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
-@foreach (var item in Model.Course) {
-        <tr>
-            <td>
-                @Html.DisplayFor(modelItem => item.Title)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Description)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.HoursPerWeek)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.FeeBase)
-            </td>
-            <td>
-                <a asp-page="./Edit" asp-route-id="@item.Code">Edit</a> |
-                <a asp-page="./Details" asp-route-id="@item.Code">Details</a> |
-                <a asp-page="./Delete" asp-route-id="@item.Code">Delete</a>
-            </td>
-        </tr>
+<form method="get" class="d-flex gap-2 mb-3" role="search">
+    <input asp-for="Search" class="form-control" type="search" placeholder="Search courses" aria-label="Search courses" />
+    <button class="btn btn-outline-primary">Search</button>
+</form>
+
+@if (Model.Courses.Count == 0)
+{
+    <p class="text-body-secondary">No courses found.</p>
 }
-    </tbody>
-</table>
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>Course code</th>
+                    <th>Title</th>
+                    <th class="text-end">Hours</th>
+                    <th class="text-end">Fee</th>
+                    <th class="text-end">Students</th>
+                    <th><span class="visually-hidden">Actions</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.Courses)
+                {
+                    <tr>
+                        <td>@item.Code</td>
+                        <td><a asp-page="Details" asp-route-id="@item.Code">@item.Title</a></td>
+                        <td class="text-end">@item.HoursPerWeek</td>
+                        <td class="text-end">@item.FeeBase?.ToString("$#,##0.00")</td>
+                        <td class="text-end">@item.AcademicRecords.Count</td>
+                        <td class="text-end text-nowrap">
+                            <a asp-page="Edit" asp-route-id="@item.Code" aria-label="Edit @item.Title">Edit</a>
+                            <a class="ms-3 text-danger" asp-page="Delete" asp-route-id="@item.Code" aria-label="Delete @item.Title">Delete</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

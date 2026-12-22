@@ -1,78 +1,39 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
+using System.ComponentModel.DataAnnotations;
+using AcademicRecords.DataAccess;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
-using lab4.DataAccess;
 
-namespace lab4.Pages.AcademicRecordManagement
+namespace AcademicRecords.Pages.AcademicRecordManagement;
+
+public class EditModel(StudentRecordContext db) : PageModel
 {
-    public class EditModel : PageModel
+    [BindProperty, Range(0, 100)]
+    public int? Grade { get; set; }
+
+    public AcademicRecord Record { get; private set; } = new();
+
+    public async Task<IActionResult> OnGetAsync(string studentId, string courseCode)
     {
-        private readonly lab4.DataAccess.StudentRecordContext _context;
-
-        public EditModel(lab4.DataAccess.StudentRecordContext context)
-        {
-            _context = context;
-        }
-
-        [BindProperty]
-        public AcademicRecord AcademicRecord { get; set; } = default!;
-
-        public async Task<IActionResult> OnGetAsync(string id)
-        {
-            if (id == null)
-            {
-                return NotFound();
-            }
-
-            var academicrecord =  await _context.AcademicRecords.FirstOrDefaultAsync(m => m.StudentId == id);
-            if (academicrecord == null)
-            {
-                return NotFound();
-            }
-            AcademicRecord = academicrecord;
-           ViewData["CourseCode"] = new SelectList(_context.Courses, "Code", "Code");
-           ViewData["StudentId"] = new SelectList(_context.Students, "Id", "Id");
-            return Page();
-        }
-
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more information, see https://aka.ms/RazorPagesCRUD.
-        public async Task<IActionResult> OnPostAsync()
-        {
-            if (!ModelState.IsValid)
-            {
-                return Page();
-            }
-
-            _context.Attach(AcademicRecord).State = EntityState.Modified;
-
-            try
-            {
-                await _context.SaveChangesAsync();
-            }
-            catch (DbUpdateConcurrencyException)
-            {
-                if (!AcademicRecordExists(AcademicRecord.StudentId))
-                {
-                    return NotFound();
-                }
-                else
-                {
-                    throw;
-                }
-            }
-
-            return RedirectToPage("./Index");
-        }
-
-        private bool AcademicRecordExists(string id)
-        {
-            return _context.AcademicRecords.Any(e => e.StudentId == id);
-        }
+        if (await FindAsync(studentId, courseCode) is not { } record) return NotFound();
+        Record = record;
+        Grade = record.Grade;
+        return Page();
     }
+
+    public async Task<IActionResult> OnPostAsync(string studentId, string courseCode)
+    {
+        if (await FindAsync(studentId, courseCode) is not { } record) return NotFound();
+        Record = record;
+        if (!ModelState.IsValid) return Page();
+
+        record.Grade = Grade;
+        await db.SaveChangesAsync();
+        TempData["Message"] = "Saved the grade.";
+        return RedirectToPage("Index");
+    }
+
+    private Task<AcademicRecord?> FindAsync(string studentId, string courseCode) =>
+        db.AcademicRecords.Include(record => record.Course).Include(record => record.Student)
+            .FirstOrDefaultAsync(record => record.StudentId == studentId && record.CourseCode == courseCode);
 }

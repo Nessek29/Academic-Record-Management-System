@@ -1,46 +1,26 @@
-@page
-@model lab4.Pages.CourseManagement.DeleteModel
-
+@page "{id}"
+@model DeleteModel
 @{
-    ViewData["Title"] = "Delete";
+    ViewData["Title"] = "Delete course";
 }
 
-<h1>Delete</h1>
+<h1 class="mb-3">Delete course</h1>
+<p class="fs-5">@Model.Course.Title (@Model.Course.Code)</p>
+<div asp-validation-summary="All" class="text-danger"></div>
 
-<h3>Are you sure you want to delete this?</h3>
-<div>
-    <h4>Course</h4>
-    <hr />
-    <dl class="row">
-        <dt class="col-sm-2">
-            @Html.DisplayNameFor(model => model.Course.Title)
-        </dt>
-        <dd class="col-sm-10">
-            @Html.DisplayFor(model => model.Course.Title)
-        </dd>
-        <dt class="col-sm-2">
-            @Html.DisplayNameFor(model => model.Course.Description)
-        </dt>
-        <dd class="col-sm-10">
-            @Html.DisplayFor(model => model.Course.Description)
-        </dd>
-        <dt class="col-sm-2">
-            @Html.DisplayNameFor(model => model.Course.HoursPerWeek)
-        </dt>
-        <dd class="col-sm-10">
-            @Html.DisplayFor(model => model.Course.HoursPerWeek)
-        </dd>
-        <dt class="col-sm-2">
-            @Html.DisplayNameFor(model => model.Course.FeeBase)
-        </dt>
-        <dd class="col-sm-10">
-            @Html.DisplayFor(model => model.Course.FeeBase)
-        </dd>
-    </dl>
-    
-    <form method="post">
-        <input type="hidden" asp-for="Course.Code" />
-        <input type="submit" value="Delete" class="btn btn-danger" /> |
-        <a asp-page="./Index">Back to List</a>
+@if (Model.RecordCount > 0)
+{
+    <div class="alert alert-warning">
+        This course has @Model.RecordCount grade@(Model.RecordCount == 1 ? "" : "s") on file, so it can't be deleted.
+        Delete the grades first.
+    </div>
+    <a class="btn btn-primary" asp-page="Details" asp-route-id="@Model.Course.Code">See the grades</a>
+}
+else
+{
+    <p>This can't be undone.</p>
+    <form method="post" class="d-inline">
+        <button class="btn btn-danger">Delete</button>
     </form>
-</div>
+}
+<a class="btn btn-link" asp-page="Index">Cancel</a>
